@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page 4 Geodata Verification</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIINfQnqXYf5g5T5b4cJ4J0ZxJxYd4Y0B3c="
+      crossorigin=""
+    />
+    <style>
+      html,
+      body,
+      #map {
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      #map {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .leaflet-pane,
+      .leaflet-tile,
+      .leaflet-marker-icon,
+      .leaflet-marker-shadow,
+      .leaflet-tile-container,
+      .leaflet-pane > svg,
+      .leaflet-pane > canvas,
+      .leaflet-zoom-box,
+      .leaflet-image-layer,
+      .leaflet-layer {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+
+      .leaflet-container {
+        overflow: hidden;
+      }
+
+      .leaflet-tile,
+      .leaflet-marker-icon,
+      .leaflet-marker-shadow {
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      .leaflet-overlay-pane svg {
+        overflow: visible;
+      }
+
+      .leaflet-tile-pane {
+        z-index: 200;
+      }
+
+      .leaflet-overlay-pane {
+        z-index: 400;
+      }
+
+      .leaflet-shadow-pane {
+        z-index: 500;
+      }
+
+      .leaflet-marker-pane {
+        z-index: 600;
+      }
+
+      .leaflet-tooltip-pane {
+        z-index: 650;
+      }
+
+      .leaflet-popup-pane {
+        z-index: 700;
+      }
+
+      .panel {
+        position: absolute;
+        z-index: 900;
+        top: 12px;
+        left: 12px;
+        max-width: 360px;
+        padding: 12px 14px;
+        border: 1px solid #c7d2c2;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.94);
+        color: #152018;
+        font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      }
+
+      .panel strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .legend {
+        position: absolute;
+        z-index: 900;
+        right: 12px;
+        bottom: 24px;
+        padding: 10px 12px;
+        border: 1px solid #c7d2c2;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.94);
+        font: 13px/1.35 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      }
+
+      .swatch {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+        vertical-align: -1px;
+        border: 1px solid #4b5563;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div class="panel">
+      <strong>Page 4 Figure 1 Verification</strong>
+      <div>Red dots are representative points for European countries. Colored cells are the approximate 0.5 degree polygons digitized from the printed figure.</div>
+      <div id="status" style="margin-top:8px;font-weight:600">Loading polygon layer...</div>
+    </div>
+    <div class="legend">
+      <div><span class="swatch" style="background:#3388ff"></span>Digitized class cell</div>
+      <div><span class="swatch" style="background:#ef4444;border-radius:50%"></span>Country check point</div>
+    </div>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const statusEl = document.getElementById("status");
+      const map = L.map("map").setView([54, 14], 4);
+      window.__verifyMap = map;
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 10,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+
+      const classPalette = [
+        "#2c7fb8", "#7fcdbb", "#edf8b1", "#636363", "#1d91c0", "#41b6c4",
+        "#a6bddb", "#d0d1e6", "#f7f7f7", "#74a9cf", "#fdbb84", "#fee391",
+        "#9ecae1", "#78c679", "#238443", "#bcbddc", "#6baed6", "#9e9ac8",
+        "#8c96c6", "#7bccc4", "#80cdc1", "#a1d99b", "#c2e699", "#b8e186",
+        "#d9f0a3", "#bdb76b", "#c49a6c", "#a6d854", "#f4a3a8", "#f1b6da",
+        "#d8b365", "#b35806", "#e08214", "#fddbc7", "#dfc27d", "#fdae61",
+        "#d6604d", "#b2df8a", "#f6e8c3", "#b8860b", "#c994c7", "#fdd49e"
+      ];
+
+      function styleFeature(feature) {
+        const classId = feature.properties.class_id || 0;
+        const color = classPalette[classId % classPalette.length];
+        return {
+          color,
+          weight: 0.7,
+          opacity: 0.9,
+          fillColor: color,
+          fillOpacity: 0.48
+        };
+      }
+
+      function popupFeature(feature, layer) {
+        const p = feature.properties;
+        layer.bindPopup(
+          `<strong>Environmental class ${p.class_id}</strong><br>` +
+          `Confidence: ${p.confidence}<br>` +
+          `RGB: ${p.sample_rgb.join(", ")}`
+        );
+      }
+
+      fetch("page4_european_environmental_classes_approx.geojson")
+        .then((response) => response.json())
+        .then((geojson) => {
+          const layer = L.geoJSON(geojson, {
+            style: styleFeature,
+            onEachFeature: popupFeature
+          }).addTo(map);
+          window.__polygonLayer = layer;
+          window.__polygonFeatureCount = geojson.features.length;
+          statusEl.textContent = `Loaded ${geojson.features.length.toLocaleString()} polygon cells.`;
+          map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+        })
+        .catch((error) => {
+          statusEl.textContent = `Polygon layer failed to load: ${error.message}`;
+          statusEl.style.color = "#b91c1c";
+        });
+
+      const countryPoints = [
+        ["Albania", 41.3275, 19.8187],
+        ["Andorra", 42.5063, 1.5218],
+        ["Austria", 48.2082, 16.3738],
+        ["Belarus", 53.9006, 27.5590],
+        ["Belgium", 50.8503, 4.3517],
+        ["Bosnia and Herzegovina", 43.8563, 18.4131],
+        ["Bulgaria", 42.6977, 23.3219],
+        ["Croatia", 45.8150, 15.9819],
+        ["Cyprus", 35.1856, 33.3823],
+        ["Czechia", 50.0755, 14.4378],
+        ["Denmark", 55.6761, 12.5683],
+        ["Estonia", 59.4370, 24.7536],
+        ["Finland", 60.1699, 24.9384],
+        ["France", 48.8566, 2.3522],
+        ["Germany", 52.5200, 13.4050],
+        ["Greece", 37.9838, 23.7275],
+        ["Hungary", 47.4979, 19.0402],
+        ["Iceland", 64.1466, -21.9426],
+        ["Ireland", 53.3498, -6.2603],
+        ["Italy", 41.9028, 12.4964],
+        ["Kosovo", 42.6629, 21.1655],
+        ["Latvia", 56.9496, 24.1052],
+        ["Liechtenstein", 47.1410, 9.5209],
+        ["Lithuania", 54.6872, 25.2797],
+        ["Luxembourg", 49.6116, 6.1319],
+        ["Malta", 35.8989, 14.5146],
+        ["Moldova", 47.0105, 28.8638],
+        ["Monaco", 43.7384, 7.4246],
+        ["Montenegro", 42.4304, 19.2594],
+        ["Netherlands", 52.3676, 4.9041],
+        ["North Macedonia", 41.9981, 21.4254],
+        ["Norway", 59.9139, 10.7522],
+        ["Poland", 52.2297, 21.0122],
+        ["Portugal", 38.7223, -9.1393],
+        ["Romania", 44.4268, 26.1025],
+        ["San Marino", 43.9424, 12.4578],
+        ["Serbia", 44.7866, 20.4489],
+        ["Slovakia", 48.1486, 17.1077],
+        ["Slovenia", 46.0569, 14.5058],
+        ["Spain", 40.4168, -3.7038],
+        ["Sweden", 59.3293, 18.0686],
+        ["Switzerland", 46.9480, 7.4474],
+        ["Turkey", 41.0082, 28.9784],
+        ["Ukraine", 50.4501, 30.5234],
+        ["United Kingdom", 51.5072, -0.1276],
+        ["Vatican City", 41.9029, 12.4534]
+      ];
+
+      const points = L.layerGroup();
+      countryPoints.forEach(([name, lat, lon]) => {
+        L.circleMarker([lat, lon], {
+          radius: 5,
+          color: "#7f1d1d",
+          weight: 1.5,
+          fillColor: "#ef4444",
+          fillOpacity: 0.9
+        }).bindTooltip(name, { direction: "top" }).bindPopup(name).addTo(points);
+      });
+      points.addTo(map);
+      window.__countryPointCount = countryPoints.length;
+
+      L.control.layers(null, { "Country points": points }, { collapsed: false }).addTo(map);
+    </script>
+  </body>
+</html>
